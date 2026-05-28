@@ -5,9 +5,9 @@
 //+------------------------------------------------------------------+
 #property copyright "Evgeniy Acteck"
 #property description "Acteck v1.11 + CPS Full Union - Полная версия без внешних зависимостей"
-#property version   "1.00"
+#property version   "1.01"
 
-#define EA_VERSION "1.00"
+#define EA_VERSION "1.01"
 
 //=========================
 // Enums
@@ -524,7 +524,6 @@ void DrawCPS_Indicator()
       return;
    
    string status = g_cpsTradeAllowed ? "YES" : "NO";
-   color status_clr = g_cpsTradeAllowed ? clrLime : clrRed;
    
    string dir_text = "NONE";
    if(g_cpsDirection == 1) dir_text = "BUY";
@@ -533,16 +532,18 @@ void DrawCPS_Indicator()
    string text = StringFormat("CPS v1.0-union\n"
                               "Signal: %.2f (min=%.2f)\n"
                               "Entropy: %.2f (max=%.2f)\n"
-                              "Dir: %s | Trade: %s\n"
-                              "Zone: %s | Price: %.5f",
+                              "Direction: %s\n"
+                              "Trade Allowed: %s\n"
+                              "Zone: %s",
                               g_cpsSignal, CPS_MinProbability,
                               g_cpsRAW_Entropy, CPS_MaxEntropy,
                               dir_text, status,
-                              g_zone.active ? "ACTIVE" : "NONE",
-                              (SymbolInfoDouble(_Symbol, SYMBOL_ASK) + SymbolInfoDouble(_Symbol, SYMBOL_BID)) / 2.0);
+                              g_zone.active ? "ACTIVE" : "NONE");
    
-   color clr = (g_cpsTradeAllowed && g_cpsDirection != 0) ? clrLime : clrOrange;
-   if(g_cpsRAW_Entropy > CPS_MaxEntropy) clr = clrRed;
+   // Цвета: чёрный для читаемости на любом фоне
+   color clr = clrBlack;
+   if(g_cpsTradeAllowed && g_cpsDirection != 0) clr = clrGreen;
+   else if(g_cpsRAW_Entropy > CPS_MaxEntropy) clr = clrRed;
    
    string name = Prefix() + "CPS_Debug";
    if(ObjectFind(0, name) < 0)
@@ -552,32 +553,15 @@ void DrawCPS_Indicator()
    ObjectSetInteger(0, name, OBJPROP_COLOR, clr);
    ObjectSetInteger(0, name, OBJPROP_ANCHOR, ANCHOR_LEFT_UPPER);
    ObjectSetInteger(0, name, OBJPROP_XDISTANCE, 10);
-   ObjectSetInteger(0, name, OBJPROP_YDISTANCE, 10);
-   ObjectSetInteger(0, name, OBJPROP_FONTSIZE, 9);
-   ObjectSetString(0, name, OBJPROP_FONT, "Consolas");
+   ObjectSetInteger(0, name, OBJPROP_YDISTANCE, 80);
+   ObjectSetInteger(0, name, OBJPROP_FONTSIZE, 10);
+   ObjectSetString(0, name, OBJPROP_FONT, "Arial");
+   ObjectSetInteger(0, name, OBJPROP_BACK, false);
+   ObjectSetInteger(0, name, OBJPROP_SELECTABLE, false);
    
-   // Отрисовка серой зоны высокой энтропии (ТОЛЬКО когда энтропия выше порога)
+   // Отрисовка серой зоны высокой энтропии - УБРАТЬ ПО УМОЛЧАНИЮ
    string bg_name = Prefix() + "CPS_EntropyZone";
-   if(CPS_ShowEntropyZone && g_cpsRAW_Entropy > CPS_MaxEntropy)
-   {
-      if(ObjectFind(0, bg_name) < 0)
-         ObjectCreate(0, bg_name, OBJ_RECTANGLE_LABEL, 0, 0, 0);
-      
-      ObjectSetInteger(0, bg_name, OBJPROP_BGCOLOR, ToARGB(clrGray, 30));
-      ObjectSetInteger(0, bg_name, OBJPROP_BORDER_TYPE, BORDER_FLAT);
-      ObjectSetInteger(0, bg_name, OBJPROP_COLOR, clrGray);
-      ObjectSetInteger(0, bg_name, OBJPROP_WIDTH, 1);
-      ObjectSetInteger(0, bg_name, OBJPROP_BACK, true);
-      ObjectSetInteger(0, bg_name, OBJPROP_SELECTABLE, false);
-      ObjectSetInteger(0, bg_name, OBJPROP_XSIZE, (int)ChartGetInteger(0, CHART_WIDTH_IN_PIXELS));
-      ObjectSetInteger(0, bg_name, OBJPROP_YSIZE, (int)ChartGetInteger(0, CHART_HEIGHT_IN_PIXELS));
-      ObjectSetInteger(0, bg_name, OBJPROP_XDISTANCE, 0);
-      ObjectSetInteger(0, bg_name, OBJPROP_YDISTANCE, 0);
-   }
-   else
-   {
-      ObjectDelete(0, bg_name);
-   }
+   ObjectDelete(0, bg_name);
    
    // Отрисовка зоны консолидации
    if(ShowZones && g_zone.active)
@@ -590,14 +574,14 @@ void DrawCPS_Indicator()
       if(ObjectFind(0, zone_l_name) < 0)
          ObjectCreate(0, zone_l_name, OBJ_HLINE, 0, 0, g_zone.low);
       
-      ObjectSetInteger(0, zone_h_name, OBJPROP_COLOR, clrRed);
-      ObjectSetInteger(0, zone_h_name, OBJPROP_STYLE, STYLE_DASH);
-      ObjectSetInteger(0, zone_h_name, OBJPROP_WIDTH, 2);
+      ObjectSetInteger(0, zone_h_name, OBJPROP_COLOR, clrDarkRed);
+      ObjectSetInteger(0, zone_h_name, OBJPROP_STYLE, STYLE_DOT);
+      ObjectSetInteger(0, zone_h_name, OBJPROP_WIDTH, 1);
       ObjectSetString(0, zone_h_name, OBJPROP_TEXT, "Zone High");
       
-      ObjectSetInteger(0, zone_l_name, OBJPROP_COLOR, clrBlue);
-      ObjectSetInteger(0, zone_l_name, OBJPROP_STYLE, STYLE_DASH);
-      ObjectSetInteger(0, zone_l_name, OBJPROP_WIDTH, 2);
+      ObjectSetInteger(0, zone_l_name, OBJPROP_COLOR, clrDarkBlue);
+      ObjectSetInteger(0, zone_l_name, OBJPROP_STYLE, STYLE_DOT);
+      ObjectSetInteger(0, zone_l_name, OBJPROP_WIDTH, 1);
       ObjectSetString(0, zone_l_name, OBJPROP_TEXT, "Zone Low");
    }
    else
