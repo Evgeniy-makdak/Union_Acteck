@@ -529,35 +529,39 @@ void DrawCPS_Indicator()
    if(g_cpsDirection == 1) dir_text = "BUY";
    else if(g_cpsDirection == -1) dir_text = "SELL";
    
-   string text = StringFormat("CPS v1.0-union\n"
-                              "Signal: %.2f (min=%.2f)\n"
-                              "Entropy: %.2f (max=%.2f)\n"
-                              "Direction: %s\n"
-                              "Trade Allowed: %s\n"
-                              "Zone: %s",
-                              g_cpsSignal, CPS_MinProbability,
-                              g_cpsRAW_Entropy, CPS_MaxEntropy,
-                              dir_text, status,
-                              g_zone.active ? "ACTIVE" : "NONE");
-   
-   // Цвета: чёрный для читаемости на любом фоне
+   // Цвета
    color clr = clrBlack;
    if(g_cpsTradeAllowed && g_cpsDirection != 0) clr = clrGreen;
    else if(g_cpsRAW_Entropy > CPS_MaxEntropy) clr = clrRed;
    
-   string name = Prefix() + "CPS_Debug";
-   if(ObjectFind(0, name) < 0)
-      ObjectCreate(0, name, OBJ_LABEL, 0, 0, 0);
+   string lines[6];
+   lines[0] = "CPS v1.0-union";
+   lines[1] = StringFormat("Signal: %.2f (min=%.2f)", g_cpsSignal, CPS_MinProbability);
+   lines[2] = StringFormat("Entropy: %.2f (max=%.2f)", g_cpsRAW_Entropy, CPS_MaxEntropy);
+   lines[3] = StringFormat("Direction: %s", dir_text);
+   lines[4] = StringFormat("Trade Allowed: %s", status);
+   lines[5] = StringFormat("Zone: %s", g_zone.active ? "ACTIVE" : "NONE");
    
-   ObjectSetString(0, name, OBJPROP_TEXT, text);
-   ObjectSetInteger(0, name, OBJPROP_COLOR, clr);
-   ObjectSetInteger(0, name, OBJPROP_ANCHOR, ANCHOR_LEFT_UPPER);
-   ObjectSetInteger(0, name, OBJPROP_XDISTANCE, 10);
-   ObjectSetInteger(0, name, OBJPROP_YDISTANCE, 80);
-   ObjectSetInteger(0, name, OBJPROP_FONTSIZE, 10);
-   ObjectSetString(0, name, OBJPROP_FONT, "Arial");
-   ObjectSetInteger(0, name, OBJPROP_BACK, false);
-   ObjectSetInteger(0, name, OBJPROP_SELECTABLE, false);
+   for(int i = 0; i < 6; i++)
+   {
+      string name = Prefix() + "CPS_Line" + IntegerToString(i);
+      if(ObjectFind(0, name) < 0)
+         ObjectCreate(0, name, OBJ_LABEL, 0, 0, 0);
+      
+      ObjectSetString(0, name, OBJPROP_TEXT, lines[i]);
+      ObjectSetInteger(0, name, OBJPROP_COLOR, clr);
+      ObjectSetInteger(0, name, OBJPROP_ANCHOR, ANCHOR_LEFT_UPPER);
+      ObjectSetInteger(0, name, OBJPROP_XDISTANCE, 5);
+      ObjectSetInteger(0, name, OBJPROP_YDISTANCE, 80 + i * 16);
+      ObjectSetInteger(0, name, OBJPROP_FONTSIZE, 10);
+      ObjectSetString(0, name, OBJPROP_FONT, "Arial");
+      ObjectSetInteger(0, name, OBJPROP_BACK, false);
+      ObjectSetInteger(0, name, OBJPROP_SELECTABLE, false);
+   }
+   
+   // Удалить старый объект если есть
+   ObjectDelete(0, Prefix() + "CPS_Debug");
+}
    
    // Отрисовка серой зоны высокой энтропии - УБРАТЬ ПО УМОЛЧАНИЮ
    string bg_name = Prefix() + "CPS_EntropyZone";
@@ -923,7 +927,8 @@ int OnInit()
 void OnDeinit(const int reason)
 {
    Print("Acteck + CPS Union Full v", EA_VERSION, " deinitialized (reason=", reason, ")");
-   DeleteObjectsByPrefix(Prefix());
+   DeleteObjectsByPrefix(Prefix() + "CPS_");
+   DeleteObjectsByPrefix(Prefix() + "Zone_");
 }
 
 //=========================
