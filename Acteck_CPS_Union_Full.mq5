@@ -563,38 +563,6 @@ void DrawCPS_Indicator()
    ObjectDelete(0, Prefix() + "CPS_Debug");
 }
    
-   // Отрисовка серой зоны высокой энтропии - УБРАТЬ ПО УМОЛЧАНИЮ
-   string bg_name = Prefix() + "CPS_EntropyZone";
-   ObjectDelete(0, bg_name);
-   
-   // Отрисовка зоны консолидации
-   if(ShowZones && g_zone.active)
-   {
-      string zone_h_name = Prefix() + "Zone_High";
-      string zone_l_name = Prefix() + "Zone_Low";
-      
-      if(ObjectFind(0, zone_h_name) < 0)
-         ObjectCreate(0, zone_h_name, OBJ_HLINE, 0, 0, g_zone.high);
-      if(ObjectFind(0, zone_l_name) < 0)
-         ObjectCreate(0, zone_l_name, OBJ_HLINE, 0, 0, g_zone.low);
-      
-      ObjectSetInteger(0, zone_h_name, OBJPROP_COLOR, clrDarkRed);
-      ObjectSetInteger(0, zone_h_name, OBJPROP_STYLE, STYLE_DOT);
-      ObjectSetInteger(0, zone_h_name, OBJPROP_WIDTH, 1);
-      ObjectSetString(0, zone_h_name, OBJPROP_TEXT, "Zone High");
-      
-      ObjectSetInteger(0, zone_l_name, OBJPROP_COLOR, clrDarkBlue);
-      ObjectSetInteger(0, zone_l_name, OBJPROP_STYLE, STYLE_DOT);
-      ObjectSetInteger(0, zone_l_name, OBJPROP_WIDTH, 1);
-      ObjectSetString(0, zone_l_name, OBJPROP_TEXT, "Zone Low");
-   }
-   else
-   {
-      ObjectDelete(0, Prefix() + "Zone_High");
-      ObjectDelete(0, Prefix() + "Zone_Low");
-   }
-}
-
 //=========================
 // CPS Probability System (ВСТРОЕННАЯ РЕАЛИЗАЦИЯ)
 //=========================
